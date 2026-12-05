@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #F8F6F0;
+  --color-parchment: #F1EDE2;
+  --color-surface: #FFFDF8;
+  --color-forest: #203D32;
+  --color-forest-light: #2D5244;
+  --color-sage: #B8C6A4;
+  --color-sage-soft: #E5ECE0;
+  --color-tangerine: #F47745;
+  --color-tangerine-dark: #DC5D2B;
+  --color-butter: #F2D98C;
+  --color-butter-soft: #FAF1D2;
+  --color-charcoal: #252824;
+  --color-muted: #5C635A;
+
+  --font-display: "Fraunces", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F8F6F0;
+    color: #252824;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-display);
+  }
+}
+
+/* Subtle MenuPulse waveform & pulse keyframe */
+@keyframes pulseWave {
+  0%, 100% {
+    transform: scaleY(0.45);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-pulse-bar-1 {
+  animation: pulseWave 1.4s ease-in-out infinite;
+  transform-origin: center;
+}
+.animate-pulse-bar-2 {
+  animation: pulseWave 1.4s ease-in-out 0.2s infinite;
+  transform-origin: center;
+}
+.animate-pulse-bar-3 {
+  animation: pulseWave 1.4s ease-in-out 0.4s infinite;
+  transform-origin: center;
+}
+.animate-pulse-bar-4 {
+  animation: pulseWave 1.4s ease-in-out 0.6s infinite;
+  transform-origin: center;
+}
+
+/* Custom subtle scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Classic Thermal / Restaurant Bill Print Layout */
+@media print {
+  @page {
+    margin: 8mm;
+  }
+
+  body.printing-bill * {
+    visibility: hidden !important;
+  }
+
+  body.printing-bill #printable-bill-sheet,
+  body.printing-bill #printable-bill-sheet * {
+    visibility: visible !important;
+  }
+
+  body.printing-bill #printable-bill-sheet {
+    position: fixed !important;
+    left: 50% !important;
+    top: 0 !important;
+    transform: translateX(-50%) !important;
+    width: 82mm !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

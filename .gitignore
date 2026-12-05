@@ -1,0 +1,22 @@
+node_modules
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# React / Node
+node_modules/
+dist/
+build/
+
+# Environment variables
+.env.local
+.env.production
+
+# VS Code
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
