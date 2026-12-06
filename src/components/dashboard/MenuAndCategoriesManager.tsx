@@ -40,6 +40,7 @@ export function MenuManagerPanel() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [editingDish, setEditingDish] = useState<Partial<Dish> | null>(null);
   const [dishToDelete, setDishToDelete] = useState<Dish | null>(null);
+  const [uploadError, setUploadError] = useState('');
 
   const currency = state.restaurant.currencySymbol;
 
@@ -78,6 +79,15 @@ export function MenuManagerPanel() {
   const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !editingDish) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setUploadError('Only PNG, JPEG, or WebP images are allowed.');
+      return;
+    }
+    if (file.size > 1_500_000) {
+      setUploadError('Image must be smaller than 1.5 MB.');
+      return;
+    }
+    setUploadError('');
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -158,8 +168,13 @@ export function MenuManagerPanel() {
       </div>
 
       {/* Dishes Table / List */}
-      <div className="grid gap-3">
-        {filteredDishes.map((dish) => {
+      {filteredDishes.length === 0 ? (
+        <div className="rounded-3xl bg-[#FFFDF8] border border-[#203D32]/12 p-10 text-center text-sm text-[#5C635A]">
+          No menu items match your search or category filter.
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          {filteredDishes.map((dish) => {
           const catName =
             state.categories.find((c) => c.id === dish.categoryId)?.name ||
             'Uncategorised';
@@ -251,7 +266,8 @@ export function MenuManagerPanel() {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
 
       {/* Add / Edit Dish Modal */}
       {editingDish && (
@@ -381,12 +397,17 @@ export function MenuManagerPanel() {
                     Upload Photo
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/png,image/jpeg,image/webp"
                       onChange={handleImageFileUpload}
                       className="hidden"
                     />
                   </label>
                 </div>
+                {uploadError && (
+                  <p className="text-xs font-medium text-[#DC5D2B] mb-1.5">
+                    {uploadError}
+                  </p>
+                )}
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
                   {PRESET_IMAGES.map((img) => (
                     <button

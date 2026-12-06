@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ChefHat, Smartphone, Lock, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -24,6 +24,15 @@ export function SignInModal({ open, onClose }: SignInModalProps) {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   const handleOwnerLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -48,13 +57,17 @@ export function SignInModal({ open, onClose }: SignInModalProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#252824]/50 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#182E26]/75 backdrop-blur-sm"
           />
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            className="relative z-10 w-full max-w-md rounded-3xl bg-[#FFFDF8] border border-[#203D32]/15 p-6 sm:p-8 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signin-modal-title"
+            style={{ backgroundColor: '#FFFDF8' }}
+            className="relative z-10 w-full max-w-md rounded-3xl bg-[#FFFDF8] border border-[#203D32]/20 p-6 sm:p-8 shadow-2xl"
           >
             <button
               type="button"
@@ -66,7 +79,10 @@ export function SignInModal({ open, onClose }: SignInModalProps) {
             </button>
 
             <PulseLogo />
-            <h3 className="font-editorial text-2xl font-semibold text-[#203D32] mt-5">
+            <h3
+              id="signin-modal-title"
+              className="font-editorial text-2xl font-semibold text-[#203D32] mt-5"
+            >
               Staff & Owner Sign In
             </h3>
             <p className="text-sm text-[#5C635A] mt-1">

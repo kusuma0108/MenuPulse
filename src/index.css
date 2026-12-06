@@ -31,6 +31,15 @@
   h1, h2, .font-editorial {
     font-family: var(--font-display);
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #F47745;
+    outline-offset: 2px;
+  }
 }
 
 /* Subtle MenuPulse waveform & pulse keyframe */

@@ -10,6 +10,12 @@ node_modules/
 dist/
 build/
 
+# Database & secrets
+server/.token-secret
+server/menupulse.db
+server/menupulse.db-shm
+server/menupulse.db-wal
+
 # Environment variables
 .env.local
 .env.production

@@ -208,7 +208,8 @@ export function MenuPulseProvider({ children }: { children: React.ReactNode }) {
           setLoading(false);
           return;
         } catch {
-          // Token expired or unauthorized: fall back to public fetch
+          // Token expired or invalid: clear stale session and fall back to public fetch
+          ownerAuth.logout();
         }
       }
 

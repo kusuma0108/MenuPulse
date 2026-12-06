@@ -29,12 +29,17 @@ import { LandingAnalyticsPreview } from '../components/landing/LandingAnalyticsP
 import { SignInModal } from '../components/landing/SignInModal';
 
 export function LandingPage() {
-  const { state, toggleDishAvailability } = useMenuPulse();
+  const { state } = useMenuPulse();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [heroActiveDishId, setHeroActiveDishId] = useState('dish-chicken-burger');
   const [qrPreviewUrl, setQrPreviewUrl] = useState<string>('');
   const [demoSlot, setDemoSlot] = useState('7:30 PM');
+  const [demoTartAvailable, setDemoTartAvailable] = useState(false);
+
+  useEffect(() => {
+    document.title = 'MenuPulse — Every Menu Has a Pulse. Make Yours Smarter.';
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -53,7 +58,7 @@ export function LandingPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F6F0] text-[#252824]">
+    <div className="min-h-screen bg-[#F8F6F0] text-[#252824] overflow-x-hidden">
       {/* Navigation */}
       <header className="sticky top-0 z-40 bg-[#F8F6F0]/90 backdrop-blur-md border-b border-[#203D32]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
@@ -310,14 +315,16 @@ export function LandingPage() {
                               {dish.available ? 'Available Now' : 'Sold Out'}
                             </span>
                           </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <DietaryBadge dietary={dish.dietary} />
-                              <span className="font-medium text-sm text-[#203D32] truncate">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-start gap-1.5 min-w-0">
+                              <span className="mt-0.5 shrink-0">
+                                <DietaryBadge dietary={dish.dietary} />
+                              </span>
+                              <span className="font-medium text-xs sm:text-sm text-[#203D32] leading-snug">
                                 {dish.name}
                               </span>
                             </div>
-                            <span className="font-mono text-xs font-semibold text-[#203D32]">
+                            <span className="font-mono text-xs font-semibold text-[#203D32] shrink-0">
                               {formatCurrency(
                                 dish.price,
                                 state.restaurant.currencySymbol
@@ -465,15 +472,15 @@ export function LandingPage() {
                               {demoToggleDish.name}
                             </p>
                             <p className="text-xs text-[#5C635A]">
-                              Status:{' '}
+                              Demo Status:{' '}
                               <span
                                 className={
-                                  demoToggleDish.available
+                                  demoTartAvailable
                                     ? 'text-[#203D32] font-semibold'
                                     : 'text-[#DC5D2B] font-semibold'
                                 }
                               >
-                                {demoToggleDish.available
+                                {demoTartAvailable
                                   ? 'Available to Order'
                                   : 'Marked Unavailable'}
                               </span>
@@ -481,11 +488,9 @@ export function LandingPage() {
                           </div>
                           <button
                             type="button"
-                            onClick={() =>
-                              toggleDishAvailability(demoToggleDish.id)
-                            }
+                            onClick={() => setDemoTartAvailable((v) => !v)}
                             className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-                              demoToggleDish.available
+                              demoTartAvailable
                                 ? 'bg-[#203D32]'
                                 : 'bg-[#B8C6A4]/60'
                             }`}
@@ -493,7 +498,7 @@ export function LandingPage() {
                           >
                             <span
                               className={`inline-block h-5 w-5 transform rounded-full bg-[#FFFDF8] transition-transform ${
-                                demoToggleDish.available
+                                demoTartAvailable
                                   ? 'translate-x-6'
                                   : 'translate-x-1'
                               }`}

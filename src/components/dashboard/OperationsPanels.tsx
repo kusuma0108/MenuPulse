@@ -424,7 +424,7 @@ export function SettingsAndQrPanel() {
               className="w-full rounded-xl border border-[#203D32]/15 bg-[#F8F6F0] px-3 py-2 text-sm"
             />
           </div>
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#203D32] mb-1">
                 UPI VPA (Simulated Test Flow)
@@ -447,9 +447,9 @@ export function SettingsAndQrPanel() {
                 className="w-full rounded-xl border border-[#203D32]/15 bg-[#F8F6F0] px-3 py-2 text-sm font-mono"
               />
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-[#203D32] mb-1">
-                Active Tables (12–15)
+                Active Dining Tables (12–15)
               </label>
               <select
                 value={tableCount}
@@ -458,7 +458,7 @@ export function SettingsAndQrPanel() {
               >
                 {[12, 13, 14, 15].map((n) => (
                   <option key={n} value={n}>
-                    {n} Tables (01–{n})
+                    {n} Tables (Table 01 – Table {n})
                   </option>
                 ))}
               </select>
@@ -476,7 +476,7 @@ export function SettingsAndQrPanel() {
         <div className="lg:col-span-5 rounded-3xl bg-[#FFFDF8] border border-[#203D32]/12 p-6 text-center flex flex-col items-center justify-between">
           <div className="w-full">
             <h2 className="font-editorial text-lg font-semibold text-[#203D32]">
-              Table QR Code Generator (Tables 1–{state.restaurant.tableCount})
+              Table QR Codes (1–{state.restaurant.tableCount})
             </h2>
             <p className="text-xs text-[#5C635A] mt-1">
               Select a table (including Tables 12–{state.restaurant.tableCount}) to generate its QR code.

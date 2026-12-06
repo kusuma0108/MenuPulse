@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, Printer, Download, CheckCircle2 } from 'lucide-react';
 import { Order } from '../../types/menuPulse';
@@ -16,6 +17,16 @@ export function BillReceiptModal({
   onClose,
 }: BillReceiptModalProps) {
   const { state, recordOrderPayment } = useMenuPulse();
+
+  useEffect(() => {
+    if (!order) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [order, onClose]);
+
   if (!order) return null;
 
   const liveOrder = state.orders.find((o) => o.id === order.id) || order;

@@ -38,6 +38,15 @@ export function DishCustomisationModal({
 
   useEffect(() => {
     if (!dish) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [dish, onClose]);
+
+  useEffect(() => {
+    if (!dish) return;
     const defaults: Record<string, string[]> = {};
     dish.customisationGroups.forEach((group) => {
       if (group.type === 'single' && group.options.length > 0) {

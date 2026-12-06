@@ -9,7 +9,29 @@ const DB_PATH = path.join(__dirname, 'menupulse.db');
 export const db = new DatabaseSync(DB_PATH);
 
 export function hashPasscode(passcode) {
-  return crypto.createHash('sha256').update(`menupulse:${passcode}`).digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(passcode), salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+export function verifyPasscode(passcode, storedHash) {
+  if (!storedHash || typeof storedHash !== 'string') return false;
+  if (storedHash.startsWith('scrypt:')) {
+    const [, salt, hex] = storedHash.split(':');
+    if (!salt || !hex) return false;
+    const derived = crypto.scryptSync(String(passcode), salt, 64);
+    const expected = Buffer.from(hex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  }
+  // Legacy SHA-256 fallback (auto-upgraded on successful login)
+  const legacy = crypto
+    .createHash('sha256')
+    .update(`menupulse:${passcode}`)
+    .digest('hex');
+  const a = Buffer.from(legacy, 'utf8');
+  const b = Buffer.from(storedHash, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export function initDatabase() {
@@ -73,16 +95,11 @@ export function initDatabase() {
       FOREIGN KEY (category_id) REFERENCES menu_categories(id) ON DELETE CASCADE
     );
 
-    CREATE TABLE IF NOT EXISTS menu_modifiers (
-      id TEXT PRIMARY KEY,
-      menu_item_id TEXT NOT NULL,
-      group_id TEXT NOT NULL,
-      group_title TEXT NOT NULL,
-      group_type TEXT NOT NULL,
-      option_id TEXT NOT NULL,
-      option_label TEXT NOT NULL,
-      price_delta REAL NOT NULL DEFAULT 0,
-      FOREIGN KEY (menu_item_id) REFERENCES menu_items(id) ON DELETE CASCADE
+    DROP TABLE IF EXISTS menu_modifiers;
+
+    CREATE TABLE IF NOT EXISTS counters (
+      name TEXT PRIMARY KEY,
+      seq INTEGER NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS combos (
@@ -211,7 +228,21 @@ export function initDatabase() {
       created_at TEXT NOT NULL,
       FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
     );
+
+    CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+    CREATE INDEX IF NOT EXISTS idx_orders_table ON orders(table_number);
+    CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
+    CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+    CREATE INDEX IF NOT EXISTS idx_payments_order ON payments(order_id);
+    CREATE INDEX IF NOT EXISTS idx_kot_status ON kitchen_tickets(status);
   `);
+
+  db.prepare(
+    "INSERT OR IGNORE INTO counters (name, seq) VALUES ('order', 1000)"
+  ).run();
+  db.prepare(
+    "INSERT OR IGNORE INTO counters (name, seq) VALUES ('kot', 100)"
+  ).run();
 
   seedInitialMenuAndStaff();
 }
@@ -713,10 +744,6 @@ function seedInitialMenuAndStaff() {
       available, stock_status, prep_time_mins, tags_json, featured, customisation_groups_json
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  const insertModifier = db.prepare(`
-    INSERT INTO menu_modifiers (id, menu_item_id, group_id, group_title, group_type, option_id, option_label, price_delta)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
 
   for (const d of dishes) {
     insertDish.run(
@@ -735,20 +762,6 @@ function seedInitialMenuAndStaff() {
       d.featured,
       JSON.stringify(d.customisationGroups)
     );
-    for (const grp of d.customisationGroups) {
-      for (const opt of grp.options) {
-        insertModifier.run(
-          `mod-${d.id}-${opt.id}`,
-          d.id,
-          grp.id,
-          grp.title,
-          grp.type,
-          opt.id,
-          opt.label,
-          opt.priceDelta
-        );
-      }
-    }
   }
 
   // Seed Combos

@@ -211,10 +211,10 @@ export function PosTerminalPanel() {
                       className="h-11 w-11 rounded-xl object-cover shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#203D32] truncate">
+                      <p className="text-sm font-semibold text-[#203D32] leading-snug line-clamp-2">
                         {d.name}
                       </p>
-                      <p className="font-mono text-xs text-[#5C635A]">
+                      <p className="font-mono text-xs text-[#5C635A] mt-0.5">
                         {formatCurrency(d.price, currency)}
                       </p>
                     </div>

@@ -174,7 +174,7 @@ export function DashboardOverview({
 
       {/* Revenue Overview + Popular Dishes */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-3xl bg-[#FFFDF8] border border-[#203D32]/12 p-5 sm:p-6">
+        <div className="lg:col-span-7 min-w-0 rounded-3xl bg-[#FFFDF8] border border-[#203D32]/12 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-editorial text-lg font-semibold text-[#203D32]">
@@ -241,7 +241,7 @@ export function DashboardOverview({
           )}
         </div>
 
-        <div className="lg:col-span-5 rounded-3xl bg-[#FFFDF8] border border-[#203D32]/12 p-5 sm:p-6">
+        <div className="lg:col-span-5 min-w-0 rounded-3xl bg-[#FFFDF8] border border-[#203D32]/12 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-editorial text-lg font-semibold text-[#203D32]">
               Popular Dishes
@@ -302,7 +302,7 @@ export function DashboardOverview({
 
       {/* Frequently Ordered Combinations + Catalog Readiness */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-3xl bg-[#FFFDF8] border border-[#203D32]/12 p-5 sm:p-6">
+        <div className="lg:col-span-7 min-w-0 rounded-3xl bg-[#FFFDF8] border border-[#203D32]/12 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-[#F47745]" />
@@ -352,7 +352,7 @@ export function DashboardOverview({
           )}
         </div>
 
-        <div className="lg:col-span-5 rounded-3xl bg-[#203D32] text-[#F8F6F0] p-5 sm:p-6 flex flex-col justify-between">
+        <div className="lg:col-span-5 min-w-0 rounded-3xl bg-[#203D32] text-[#F8F6F0] p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-[#F2D98C] uppercase tracking-[0.14em]">
               <Sparkles className="h-3.5 w-3.5" />
@@ -411,76 +411,128 @@ export function DashboardOverview({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#203D32]/10 text-xs text-[#5C635A]">
-                  <th className="pb-3 font-medium">Order ID</th>
-                  <th className="pb-3 font-medium">Items</th>
-                  <th className="pb-3 font-medium">Amount</th>
-                  <th className="pb-3 font-medium">Status</th>
-                  <th className="pb-3 font-medium">Time</th>
-                  <th className="pb-3 font-medium text-right">Quick Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#203D32]/8">
-                {recentOrders.map((ord) => (
-                  <tr key={ord.id}>
-                    <td className="py-3.5 pr-3">
-                      <span className="font-mono font-semibold text-[#203D32]">
-                        {ord.orderNumber}
-                      </span>
-                      <span className="block text-[11px] text-[#5C635A]">
-                        Table {ord.tableNumber} · {ord.customerName}
-                      </span>
-                    </td>
-                    <td className="py-3.5 pr-3 max-w-xs">
-                      <p className="text-xs text-[#252824] truncate">
-                        {ord.items
-                          .map((i) => `${i.quantity}× ${i.name}`)
-                          .join(', ')}
-                      </p>
-                    </td>
-                    <td className="py-3.5 pr-3 font-mono font-semibold text-[#203D32]">
+          <>
+            {/* Mobile Compact Cards (prevents 320px horizontal table overflow) */}
+            <div className="sm:hidden space-y-3">
+              {recentOrders.map((ord) => (
+                <div
+                  key={ord.id}
+                  className="rounded-2xl bg-[#F8F6F0] border border-[#203D32]/10 p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-sm font-bold text-[#203D32]">
+                      {ord.orderNumber} · T{ord.tableNumber}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${STATUS_BADGE[ord.status]}`}
+                    >
+                      {ord.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#252824]">
+                    {ord.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}
+                  </p>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="font-mono text-sm font-bold text-[#203D32]">
                       {formatCurrency(ord.totalAmount, currency)}
-                    </td>
-                    <td className="py-3.5 pr-3">
-                      <span
-                        className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[ord.status]}`}
-                      >
-                        {ord.status}
-                      </span>
-                    </td>
-                    <td className="py-3.5 pr-3 text-xs text-[#5C635A] whitespace-nowrap">
-                      {formatTimeShort(ord.createdAt)} (
-                      {formatRelativeTime(ord.createdAt)})
-                    </td>
-                    <td className="py-3.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        {ord.status === 'new' && (
-                          <button
-                            type="button"
-                            onClick={() => updateOrderStatus(ord.id, 'accepted')}
-                            className="rounded-lg bg-[#203D32] text-[#F8F6F0] px-2.5 py-1 text-xs font-semibold"
-                          >
-                            Accept & KOT
-                          </button>
-                        )}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {ord.status === 'new' && (
                         <button
                           type="button"
-                          onClick={() => setBillOrder(ord)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#203D32]/15 bg-[#F8F6F0] px-2.5 py-1 text-xs font-semibold text-[#203D32] hover:bg-[#F1EDE2]"
+                          onClick={() => updateOrderStatus(ord.id, 'accepted')}
+                          className="rounded-lg bg-[#203D32] text-[#F8F6F0] px-2.5 py-1 text-xs font-semibold"
                         >
-                          <Receipt className="h-3 w-3" />
-                          Bill
+                          Accept
                         </button>
-                      </div>
-                    </td>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setBillOrder(ord)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#203D32]/15 bg-[#FFFDF8] px-2.5 py-1 text-xs font-semibold text-[#203D32]"
+                      >
+                        <Receipt className="h-3 w-3" />
+                        Bill
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#203D32]/10 text-xs text-[#5C635A]">
+                    <th className="pb-3 font-medium">Order ID</th>
+                    <th className="pb-3 font-medium">Items</th>
+                    <th className="pb-3 font-medium">Amount</th>
+                    <th className="pb-3 font-medium">Status</th>
+                    <th className="pb-3 font-medium">Time</th>
+                    <th className="pb-3 font-medium text-right">Quick Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#203D32]/8">
+                  {recentOrders.map((ord) => (
+                    <tr key={ord.id}>
+                      <td className="py-3.5 pr-3">
+                        <span className="font-mono font-semibold text-[#203D32]">
+                          {ord.orderNumber}
+                        </span>
+                        <span className="block text-[11px] text-[#5C635A]">
+                          Table {ord.tableNumber} · {ord.customerName}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pr-3 max-w-xs">
+                        <p className="text-xs text-[#252824] truncate">
+                          {ord.items
+                            .map((i) => `${i.quantity}× ${i.name}`)
+                            .join(', ')}
+                        </p>
+                      </td>
+                      <td className="py-3.5 pr-3 font-mono font-semibold text-[#203D32]">
+                        {formatCurrency(ord.totalAmount, currency)}
+                      </td>
+                      <td className="py-3.5 pr-3">
+                        <span
+                          className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[ord.status]}`}
+                        >
+                          {ord.status}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pr-3 text-xs text-[#5C635A] whitespace-nowrap">
+                        {formatTimeShort(ord.createdAt)} (
+                        {formatRelativeTime(ord.createdAt)})
+                      </td>
+                      <td className="py-3.5 text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {ord.status === 'new' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateOrderStatus(ord.id, 'accepted')
+                              }
+                              className="rounded-lg bg-[#203D32] text-[#F8F6F0] px-2.5 py-1 text-xs font-semibold"
+                            >
+                              Accept & KOT
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setBillOrder(ord)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#203D32]/15 bg-[#F8F6F0] px-2.5 py-1 text-xs font-semibold text-[#203D32] hover:bg-[#F1EDE2]"
+                          >
+                            <Receipt className="h-3 w-3" />
+                            Bill
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

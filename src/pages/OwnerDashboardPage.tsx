@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard,
   Store,
@@ -179,6 +179,12 @@ export function OwnerDashboardPage() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
+  useEffect(() => {
+    document.title = authUser
+      ? `${state.restaurant.name} POS & Dashboard | MenuPulse`
+      : `Staff Sign In — ${state.restaurant.name} | MenuPulse`;
+  }, [authUser, state.restaurant.name]);
+
   const visibleNavItems = useMemo(() => {
     if (!authUser) return [];
     return NAV_ITEMS.filter((item) => item.roles.includes(authUser.role));
@@ -357,7 +363,7 @@ export function OwnerDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F6F0] text-[#252824] flex">
+    <div className="min-h-screen bg-[#F8F6F0] text-[#252824] flex overflow-x-hidden">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 bg-[#203D32] text-[#F8F6F0] border-r border-[#203D32] transition-all duration-200 ${
@@ -384,7 +390,7 @@ export function OwnerDashboardPage() {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5">
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
@@ -400,13 +406,13 @@ export function OwnerDashboardPage() {
                 type="button"
                 onClick={() => setActiveSection(item.id)}
                 title={sidebarCollapsed ? item.label : undefined}
-                className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium transition-colors ${
                   active
                     ? 'bg-[#F47745] text-[#FFFDF8]'
-                    : 'text-[#B8C6A4] hover:bg-[#F8F6F0]/10 hover:text-[#F8F6F0]'
+                    : 'text-[#D4DFC7] hover:bg-[#F8F6F0]/10 hover:text-[#F8F6F0]'
                 }`}
               >
-                <span className="flex items-center gap-3 min-w-0">
+                <span className="flex items-center gap-2.5 min-w-0">
                   <Icon className="h-4 w-4 shrink-0" />
                   {!sidebarCollapsed && (
                     <span className="truncate">{item.label}</span>
@@ -422,39 +428,41 @@ export function OwnerDashboardPage() {
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#F8F6F0]/10 space-y-1.5">
+        <div className="p-2.5 border-t border-[#F8F6F0]/10 space-y-1">
           {!sidebarCollapsed && (
-            <div className="px-3 py-2 rounded-xl bg-[#F8F6F0]/10 text-xs">
-              <p className="font-semibold text-[#FFFDF8] truncate">
+            <div className="px-3 py-1.5 rounded-xl bg-[#F8F6F0]/10 text-xs flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#FFFDF8] truncate">
                 {authUser.name}
-              </p>
-              <p className="text-[11px] uppercase tracking-wider text-[#F2D98C]">
-                Role: {authUser.role}
-              </p>
+              </span>
+              <span className="text-[10px] uppercase tracking-wider text-[#F2D98C] shrink-0">
+                {authUser.role}
+              </span>
             </div>
           )}
           <Link
-            to="/menu?table=12"
-            className="w-full flex items-center gap-2.5 rounded-xl bg-[#F8F6F0]/10 px-3 py-2.5 text-xs font-semibold text-[#F2D98C] hover:bg-[#F8F6F0]/15"
+            to="/menu"
+            className="w-full flex items-center gap-2.5 rounded-xl bg-[#F8F6F0]/10 px-3 py-2 text-xs font-semibold text-[#F2D98C] hover:bg-[#F8F6F0]/15"
           >
-            <ExternalLink className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && <span>Open Table 12 QR Menu</span>}
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            {!sidebarCollapsed && <span>Preview Digital Menu</span>}
           </Link>
-          <Link
-            to="/"
-            className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-[#B8C6A4] hover:text-[#F8F6F0]"
-          >
-            <Home className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && <span>MenuPulse Home</span>}
-          </Link>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-[#F2D98C]/90 hover:bg-[#F8F6F0]/10"
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && <span>Sign Out</span>}
-          </button>
+          <div className="flex items-center gap-1">
+            <Link
+              to="/"
+              className="flex-1 flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#D4DFC7] hover:bg-[#F8F6F0]/10 hover:text-[#F8F6F0]"
+            >
+              <Home className="h-3.5 w-3.5 shrink-0" />
+              {!sidebarCollapsed && <span>Home</span>}
+            </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="flex-1 flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#F2D98C] hover:bg-[#F8F6F0]/10"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
+              {!sidebarCollapsed && <span>Sign Out</span>}
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -529,18 +537,15 @@ export function OwnerDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <Link
-              to="/menu?table=12"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#E5ECE0] text-[#203D32] px-3.5 py-1.5 text-xs font-semibold hover:bg-[#d7e2cf] transition-colors"
-            >
-              <span>Table 12 Menu</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden md:inline-flex items-center rounded-full bg-[#F8F6F0] border border-[#203D32]/12 px-3 py-1 text-xs font-medium text-[#5C635A]">
+              {authUser.name} · <span className="ml-1 uppercase text-[#203D32] font-semibold">{authUser.role}</span>
+            </span>
             <button
               type="button"
               onClick={handleSignOut}
-              className="lg:hidden inline-flex items-center gap-1 rounded-full border border-[#203D32]/15 px-3 py-1.5 text-xs font-semibold text-[#203D32]"
+              aria-label="Sign out"
+              className="lg:hidden inline-flex items-center gap-1 rounded-full border border-[#203D32]/15 px-2.5 py-1.5 text-xs font-semibold text-[#203D32]"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>

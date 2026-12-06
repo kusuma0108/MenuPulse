@@ -51,6 +51,10 @@ export function CustomerMenuPage() {
   const [highlightOrderId, setHighlightOrderId] = useState<string | null>(null);
 
   useEffect(() => {
+    document.title = `${state.restaurant.name} — Digital Menu & Ordering | MenuPulse`;
+  }, [state.restaurant.name]);
+
+  useEffect(() => {
     const tableParam = searchParams.get('table');
     if (tableParam) {
       setActiveTable(tableParam);
@@ -211,7 +215,7 @@ export function CustomerMenuPage() {
             },
             {
               id: 'orders' as CustomerTab,
-              label: `Orders & Bill (${state.orders.filter((o) => o.status !== 'completed' && o.status !== 'cancelled').length})`,
+              label: `Orders & Bill (${state.orders.filter((o) => !['completed', 'cancelled', 'rejected'].includes(o.status)).length})`,
               icon: Receipt,
             },
             {
@@ -437,6 +441,8 @@ export function CustomerMenuPage() {
                             <img
                               src={dish.image}
                               alt={dish.name}
+                              loading="lazy"
+                              decoding="async"
                               className={`w-full h-full object-cover transition-transform duration-300 ${
                                 isUnavailable
                                   ? 'grayscale-[60%]'

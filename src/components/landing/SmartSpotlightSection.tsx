@@ -118,7 +118,7 @@ export function SmartSpotlightSection() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
-              className="lg:col-span-5 rounded-3xl bg-[#FFFDF8] text-[#252824] p-5 sm:p-6 border border-[#F8F6F0]/20 flex flex-col justify-between"
+              className="lg:col-span-5 min-w-0 rounded-3xl bg-[#FFFDF8] text-[#252824] p-4 sm:p-6 border border-[#F8F6F0]/20 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -190,11 +190,11 @@ export function SmartSpotlightSection() {
             </motion.div>
 
             {/* Right: Contextual Pairings */}
-            <div className="lg:col-span-7 rounded-3xl bg-[#F8F6F0]/[0.07] border border-[#F8F6F0]/15 p-5 sm:p-7 flex flex-col justify-between">
-              <div>
+            <div className="lg:col-span-7 min-w-0 rounded-3xl bg-[#F8F6F0]/[0.07] border border-[#F8F6F0]/15 p-4 sm:p-7 flex flex-col justify-between">
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-[#F2D98C]" />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Sparkles className="h-4 w-4 text-[#F2D98C] shrink-0" />
                     <span className="text-sm font-medium text-[#F8F6F0]">
                       MenuPulse Recommends for{' '}
                       <strong className="text-[#F2D98C]">
@@ -202,7 +202,7 @@ export function SmartSpotlightSection() {
                       </strong>
                     </span>
                   </div>
-                  <span className="text-xs text-[#B8C6A4]">
+                  <span className="text-xs text-[#D4DFC7]">
                     Click + to preview bundle impact
                   </span>
                 </div>
@@ -221,20 +221,22 @@ export function SmartSpotlightSection() {
                       return (
                         <div
                           key={dish.id}
-                          className="group flex items-center gap-4 rounded-2xl bg-[#FFFDF8] text-[#252824] p-3.5 border border-[#F8F6F0]/15 shadow-sm transition-transform hover:-translate-y-0.5"
+                          className="group flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 rounded-2xl bg-[#FFFDF8] text-[#252824] p-3 sm:p-3.5 border border-[#F8F6F0]/15 shadow-sm transition-transform hover:-translate-y-0.5 min-w-0"
                         >
                           <img
                             src={dish.image}
                             alt={dish.name}
-                            className="h-16 w-20 rounded-xl object-cover shrink-0 bg-[#F1EDE2]"
+                            loading="lazy"
+                            decoding="async"
+                            className="h-14 w-16 sm:h-16 sm:w-20 rounded-xl object-cover shrink-0 bg-[#F1EDE2]"
                           />
                           <div className="flex-1 min-w-0">
                             <span className="inline-flex items-center rounded-full bg-[#FAF1D2] px-2.5 py-0.5 text-[11px] font-semibold text-[#203D32]">
                               {label}
                             </span>
-                            <div className="mt-1 flex items-center gap-2">
+                            <div className="mt-1 flex items-center gap-2 min-w-0">
                               <DietaryBadge dietary={dish.dietary} />
-                              <h4 className="font-medium text-base text-[#203D32] truncate">
+                              <h4 className="font-medium text-sm sm:text-base text-[#203D32] truncate">
                                 {dish.name}
                               </h4>
                             </div>
@@ -242,7 +244,7 @@ export function SmartSpotlightSection() {
                               {dish.description}
                             </p>
                           </div>
-                          <div className="flex items-center gap-3 shrink-0">
+                          <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-[#203D32]/10">
                             <span className="font-mono text-sm font-semibold text-[#203D32]">
                               +
                               {formatCurrency(
