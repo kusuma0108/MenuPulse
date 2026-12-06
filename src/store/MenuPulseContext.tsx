@@ -255,14 +255,50 @@ export function MenuPulseProvider({ children }: { children: React.ReactNode }) {
     refreshState();
   }, [refreshState]);
 
-  // Real-time Server-Sent Events (SSE) subscription
+  // Real-time Server-Sent Events (SSE) subscription — visibility-aware so hidden tabs don't exhaust HTTP/1.1 connection limits
   useEffect(() => {
-    const evtSource = new EventSource('/api/events');
-    evtSource.addEventListener('sync', () => {
-      refreshState();
-    });
+    let evtSource: EventSource | null = null;
+    let channel: BroadcastChannel | null = null;
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel('menupulse_sync');
+      channel.onmessage = () => {
+        refreshState();
+      };
+    }
+
+    const connect = () => {
+      if (evtSource || document.visibilityState === 'hidden') return;
+      evtSource = new EventSource('/api/events');
+      evtSource.addEventListener('sync', () => {
+        refreshState();
+        channel?.postMessage('sync');
+      });
+    };
+
+    const disconnect = () => {
+      if (evtSource) {
+        evtSource.close();
+        evtSource = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        disconnect();
+      } else {
+        refreshState();
+        connect();
+      }
+    };
+
+    connect();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
-      evtSource.close();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      disconnect();
+      channel?.close();
     };
   }, [refreshState]);
 
