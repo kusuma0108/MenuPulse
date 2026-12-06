@@ -1,4 +1,4 @@
-# 🍽️ MenuPulse
+#  MenuPulse
 ### Restaurant Ordering, POS & Kitchen Management System
 
 MenuPulse is a full-stack restaurant management application built to make everyday restaurant operations a little easier.
@@ -11,7 +11,7 @@ The application is built using React, TypeScript, Node.js and SQLite, with real-
 
 ---
 
-## ✨ What can you do with MenuPulse?
+##  What can you do with MenuPulse?
 
 MenuPulse has three main interfaces, each designed for a different purpose.
 
@@ -74,7 +74,7 @@ Access to these sections is restricted based on staff roles.
 
 ---
 
-## 🔄 How the application works
+##  How the application works
 
 All three interfaces communicate with the same backend and SQLite database.
 
@@ -92,7 +92,7 @@ The main application routes are:
 
 ---
 
-## 📸 Screenshots
+##  Screenshots
 
 Here are some screenshots of the application.
 
@@ -121,7 +121,7 @@ Here are some screenshots of the application.
 
 ---
 
-## 🛠️ Technologies Used
+##  Technologies Used
 
 Here's a breakdown of the technologies used to build the project.
 
@@ -147,7 +147,7 @@ Here's a breakdown of the technologies used to build the project.
 
 ---
 
-## 💻 Running the Project Locally
+##  Running the Project Locally
 
 Want to explore the application or run it on your own machine? Follow these steps.
 
@@ -205,7 +205,7 @@ The database starts with no orders and ₹0 revenue, so you can test the orderin
 
 ---
 
-## 🔐 Demo Login Credentials
+##  Demo Login Credentials
 
 MenuPulse has role-based access control, which means different employees get access to different parts of the dashboard.
 
@@ -224,7 +224,7 @@ These are demonstration credentials. They should be replaced with proper product
 
 ---
 
-## 📱 Testing QR Codes on Your Phone
+##  Testing QR Codes on Your Phone
 
 You can also test the table QR codes using your mobile phone.
 
@@ -246,7 +246,7 @@ A few things to keep in mind:
 
 ---
 
-## ⚙️ Environment Variables
+##  Environment Variables
 
 The application supports the following environment variables:
 
@@ -262,7 +262,7 @@ Keep secrets, database credentials and `.env` files out of your public repositor
 
 ---
 
-## 🧪 Useful Commands
+##  Useful Commands
 
 Here are the commands available in the project:
 
@@ -278,7 +278,7 @@ The automated tests cover API functionality, security, role-based access and POS
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 A quick look at how the project files are organised:
 
@@ -321,7 +321,7 @@ The SQLite database and authentication secret are generated locally when the app
 
 ---
 
-## 💳 External Integrations
+## External Integrations
 
 ### UPI Payments
 
@@ -350,7 +350,7 @@ Relevant file:
 
 ---
 
-## 🔮 Things I'd Like to Improve
+##  Things I'd Like to Improve
 
 There are still plenty of ways this project could grow.
 
@@ -367,7 +367,7 @@ Some features I'd like to explore in future versions:
 
 ---
 
-## 👩‍💻 About
+##  About
 
 Built by **Kusuma** as a full-stack development project.
 
@@ -375,6 +375,3 @@ GitHub: [@kusuma0108](https://github.com/kusuma0108)
 
 ---
 
-<p align="center">
-  Made with ☕ and a lot of coding.
-</p>
